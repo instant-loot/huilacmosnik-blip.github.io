@@ -46,7 +46,7 @@
       pointer-events: none;
       transform: translateY(-24px);
     }
-        main {
+       main {
       position: relative;
       z-index: 2;
       display: none;
@@ -275,11 +275,12 @@
       <p class="muted" id="payStatus" style="margin-top: 10px; color: var(--accent);"></p>
     </div>
   </div>
-    <script type="importmap">
-    { "imports": { "three": "https://unpkg.com" } }
-  </script>
-  <script type="module">
-    import * as THREE from 'three';
+
+  <script src="https://cloudflare.com"></script>
+  <script>
+        let showTitle = true;
+    const welcomeEl = document.getElementById('welcomeScreen');
+    const mainEl = document.getElementById('mainContent');
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
@@ -288,60 +289,48 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
     document.body.prepend(renderer.domElement);
 
-    const envCanvas = document.createElement('canvas');
-    envCanvas.width = 256; envCanvas.height = 128;
-    const ectx = envCanvas.getContext('2d');
-    ectx.fillStyle = '#050508'; ectx.fillRect(0, 0, 256, 128);
-    ectx.fillStyle = '#ffffff'; ectx.fillRect(24, 20, 48, 22); ectx.fillRect(168, 72, 62, 18);
-    ectx.fillStyle = '#50dcff'; ectx.fillRect(108, 30, 34, 46);
-    const envTex = new THREE.CanvasTexture(envCanvas);
-    envTex.mapping = THREE.EquirectangularReflectionMapping;
-    scene.environment = envTex;
-    scene.environmentIntensity = 0.4;
-
-    const dirLight = new THREE.DirectionalLight(0xffffff, 3.6);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 2.8);
     dirLight.position.set(5, 8, 7);
     scene.add(dirLight);
 
-    const pointLightA = new THREE.PointLight(0xffffff, 18, 26);
+    const pointLightA = new THREE.PointLight(0x50dcff, 8, 30);
     pointLightA.position.set(-4.5, 2.5, 5.5);
     scene.add(pointLightA);
 
-    const pointLightB = new THREE.PointLight(0xffffff, 14, 24);
+    const pointLightB = new THREE.PointLight(0xd946ef, 8, 30);
     pointLightB.position.set(4.5, -3.5, 5.0);
     scene.add(pointLightB);
 
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(2.4, 7.5, -2.6),
-      new THREE.Vector3(-2.4, 3.6, -1.8),
-      new THREE.Vector3(2.5, -0.4, -3.0),
-      new THREE.Vector3(-2.3, -4.4, -1.9),
-      new THREE.Vector3(2.2, -7.8, -2.5)
+      new THREE.Vector3(2.4, 7.5, -2.8),
+      new THREE.Vector3(-2.4, 3.6, -2.0),
+      new THREE.Vector3(2.5, -0.4, -3.2),
+      new THREE.Vector3(-2.3, -4.4, -2.1),
+      new THREE.Vector3(2.2, -7.8, -2.7)
     ]);
 
     const count = 42;
-    const geo = new THREE.TorusGeometry(0.55, 0.11, 24, 48);
+    const geo = new THREE.TorusGeometry(0.55, 0.11, 20, 40);
     geo.scale(1, 1.65, 1);
-    const mat = new THREE.MeshStandardMaterial({ color: 0x3b404d, metalness: 1, roughness: 0.18, envMapIntensity: 0.4 });
+    const mat = new THREE.MeshStandardMaterial({ color: 0x4b5263, metalness: 0.85, roughness: 0.25 });
     const chain = new THREE.InstancedMesh(geo, mat, count);
     scene.add(chain);
-        function buildWordParticles(word) {
+
+    function buildWordParticles(word) {
       const c = document.createElement('canvas');
       c.width = 640; c.height = 140;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#fff';
-      ctx.font = '900 76px sans-serif';
+      ctx.font = '900 74px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(word, 320, 70);
       const data = ctx.getImageData(0, 0, 640, 140).data;
       const pts = [];
       const visW = 2 * Math.tan((42 * Math.PI / 180) / 2) * (12.5 - 2.6) * (innerWidth / innerHeight);
-      const scale = Math.min((visW * 0.76) / 560, 0.011);
+      const scale = Math.min((visW * 0.74) / 560, 0.011);
       for (let y = 0; y < 140; y += 2) {
         for (let x = 0; x < 640; x += 2) {
           if (data[(y * 640 + x) * 4 + 3] > 128) {
@@ -370,9 +359,8 @@
     const titlePoints = new THREE.Points(pGeo, pMat);
     titlePoints.renderOrder = 99;
     scene.add(titlePoints);
-
-    const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
-    let targetOffset = 0, currentOffset = 0, idleOffset = 0, twist = 0, ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0, showTitle = true;
+        const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+    let targetOffset = 0, currentOffset = 0, idleOffset = 0, twist = 0, ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0;
     addEventListener('scroll', () => { const maxS = document.documentElement.scrollHeight - innerHeight; targetOffset = maxS > 0 ? scrollY / maxS : 0; }, { passive: true });
     const onMove = (e) => { const t = e.touches ? e.touches[0] : e; ptrX = (t.clientX / innerWidth - 0.5) * 2; ptrY = (t.clientY / innerHeight - 0.5) * 2; };
     addEventListener('pointermove', onMove, { passive: true });
@@ -422,7 +410,6 @@
     addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
     (function loop() { requestAnimationFrame(loop); updateScene(); renderer.render(scene, camera); })();
 
-    const welcomeEl = document.getElementById('welcomeScreen'), mainEl = document.getElementById('mainContent');
     document.getElementById('enterCatalogBtn').onclick = () => { welcomeEl.classList.add('hide'); mainEl.classList.add('show'); showTitle = false; scrollTo(0, 0); };
     document.getElementById('backWelcomeBtn').onclick = () => { mainEl.classList.remove('show'); welcomeEl.classList.remove('hide'); showTitle = true; scatterParticles(); };
 
