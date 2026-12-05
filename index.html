@@ -40,7 +40,10 @@
       justify-content: center;
       gap: 24px;
     }
-        .glass-card {
+    #sec-hero {
+      padding-top: 26vh;
+    }
+       .glass-card {
       background: var(--glass);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -50,7 +53,7 @@
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
     }
     h1 {
-      font-size: clamp(2.3rem, 8.5vw, 4.6rem);
+      font-size: clamp(2.1rem, 8vw, 4.2rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.04;
@@ -133,8 +136,8 @@
       margin-bottom: 14px;
       outline: none;
     }
-    .inp:focus { border-color: var(--accent); }
-        .steps { display: grid; gap: 12px; }
+        .inp:focus { border-color: var(--accent); }
+    .steps { display: grid; gap: 12px; }
     .step { display: flex; gap: 12px; align-items: flex-start; }
     .step-num {
       min-width: 30px; height: 30px; border-radius: 50%;
@@ -176,7 +179,7 @@
         <p class="muted" style="margin-top: 12px;">
           Telegram Stars, UC, Robux и Гемы по ID или @username — без передачи пароля от аккаунта.
         </p>
-        <div style="margin-top: 18px;">
+                <div style="margin-top: 18px;">
           <a href="#sec-shop" class="btn">Выбрать валюту →</a>
         </div>
         <div class="stats">
@@ -203,7 +206,8 @@
         </div>
       </div>
     </section>
-        <section id="sec-info">
+
+    <section id="sec-info">
       <h2>Как проходит сделка</h2>
       <div class="glass-card steps">
         <div class="step">
@@ -238,11 +242,10 @@
       <p class="muted" id="payStatus" style="margin-top: 10px; color: var(--accent);"></p>
     </div>
   </div>
-
-  <script type="importmap">
+    <script type="importmap">
     { "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js" } }
   </script>
-    <script type="module">
+  <script type="module">
     import * as THREE from 'three';
 
     const scene = new THREE.Scene();
@@ -286,25 +289,51 @@
       new THREE.Vector3(-2.3, -4.4, 1.3),
       new THREE.Vector3(2.2, -7.8, -0.6)
     ]);
-
-    const count = 42;
+        const count = 42;
     const geo = new THREE.TorusGeometry(0.55, 0.11, 24, 48);
     geo.scale(1, 1.65, 1);
-
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0x3b404d,
-      metalness: 1,
-      roughness: 0.18,
-      envMapIntensity: 0.4
-    });
-
+    const mat = new THREE.MeshStandardMaterial({ color: 0x3b404d, metalness: 1, roughness: 0.18, envMapIntensity: 0.4 });
     const chain = new THREE.InstancedMesh(geo, mat, count);
     scene.add(chain);
-          const dummy = new THREE.Object3D();
-    const up = new THREE.Vector3(0, 1, 0);
-    let targetOffset = 0, currentOffset = 0, idleOffset = 0, twist = 0;
-    let ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0;
 
+    // 3D частицы для названия KRON DROP
+    function buildWordParticles(word) {
+      const c = document.createElement('canvas');
+      c.width = 640; c.height = 140;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 84px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(word, 320, 70);
+      const data = ctx.getImageData(0, 0, 640, 140).data;
+      const pts = [];
+      const scale = innerWidth < 600 ? 0.0115 : 0.016;
+      for (let y = 0; y < 140; y += 3) {
+        for (let x = 0; x < 640; x += 3) {
+          if (data[(y * 640 + x) * 4 + 3] > 128) {
+            pts.push((x - 320) * scale, -(y - 70) * scale + 2.8, (Math.random() - 0.5) * 0.25);
+          }
+        }
+      }
+      return new Float32Array(pts);
+    }
+
+    const targetPos = buildWordParticles('KRON DROP');
+    const pCount = targetPos.length / 3;
+    const curPos = new Float32Array(targetPos.length);
+    for (let i = 0; i < pCount; i++) {
+      curPos[i * 3] = (Math.random() - 0.5) * 18;
+      curPos[i * 3 + 1] = (Math.random() - 0.5) * 14 + 2.5;
+      curPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(curPos, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0x50dcff, size: 0.075, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending });
+    const titlePoints = new THREE.Points(pGeo, pMat);
+    scene.add(titlePoints);
+        const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+    let targetOffset = 0, currentOffset = 0, idleOffset = 0, twist = 0, ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0;
     addEventListener('scroll', () => {
       const maxS = document.documentElement.scrollHeight - innerHeight;
       targetOffset = maxS > 0 ? scrollY / maxS : 0;
@@ -318,19 +347,14 @@
     addEventListener('pointermove', onMove, { passive: true });
     addEventListener('touchmove', onMove, { passive: true });
 
-    const cSec1 = new THREE.Color(0xeaf4ff);
-    const cSec2 = new THREE.Color(0xd946ef);
-    const cSec3 = new THREE.Color('rgb(80, 220, 255)');
-    const activeCol = new THREE.Color();
-    const clock = new THREE.Clock();
+    const cSec1 = new THREE.Color(0xeaf4ff), cSec2 = new THREE.Color(0xd946ef), cSec3 = new THREE.Color('rgb(80, 220, 255)');
+    const activeCol = new THREE.Color(), clock = new THREE.Clock();
 
-    function updateChain() {
-      const time = clock.getElapsedTime();
-      const prev = currentOffset;
+    function updateScene() {
+      const time = clock.getElapsedTime(), prev = currentOffset;
       currentOffset += (targetOffset - currentOffset) * 0.06;
-      const vel = currentOffset - prev;
       idleOffset = (idleOffset + 0.00035) % 1;
-      twist += vel * 12;
+      twist += (currentOffset - prev) * 12;
 
       const baseU = (currentOffset * 0.42 + idleOffset) % 1;
       for (let i = 0; i < count; i++) {
@@ -342,6 +366,18 @@
         chain.setMatrixAt(i, dummy.matrix);
       }
       chain.instanceMatrix.needsUpdate = true;
+
+      // Сборка 3D-частиц в слово KRON DROP + подъем при скролле
+      const arr = pGeo.attributes.position.array;
+      const scrollLift = currentOffset * 14;
+      for (let i = 0; i < pCount; i++) {
+        const idx = i * 3;
+        arr[idx] += (targetPos[idx] - arr[idx]) * 0.045;
+        arr[idx + 1] += ((targetPos[idx + 1] + scrollLift) - arr[idx + 1]) * 0.045;
+        arr[idx + 2] += (targetPos[idx + 2] - arr[idx + 2]) * 0.045;
+      }
+      pGeo.attributes.position.needsUpdate = true;
+      titlePoints.rotation.y = Math.sin(time * 0.8) * 0.06 + curPtrX * 0.15;
 
       if (currentOffset < 0.5) activeCol.lerpColors(cSec1, cSec2, currentOffset * 2);
       else activeCol.lerpColors(cSec2, cSec3, (currentOffset - 0.5) * 2);
@@ -360,12 +396,9 @@
       renderer.setSize(innerWidth, innerHeight);
     });
 
-    (function loop() {
-      requestAnimationFrame(loop);
-      updateChain();
-      renderer.render(scene, camera);
-    })();
-          const catalog = [
+    (function loop() { requestAnimationFrame(loop); updateScene(); renderer.render(scene, camera); })();
+
+    const catalog = [
       { id: 'stars', name: 'Telegram Stars', ph: '@username или ID', packs: [{ a: '100 ★', p: 179 }, { a: '250 ★', p: 429 }, { a: '500 ★', p: 839 }, { a: '1000 ★', p: 1649 }] },
       { id: 'uc', name: 'PUBG Mobile UC', ph: 'Character ID (например 5123456789)', packs: [{ a: '60 UC', p: 99 }, { a: '325 UC', p: 489 }, { a: '660 UC', p: 949 }, { a: '1800 UC', p: 2490 }] },
       { id: 'robux', name: 'Roblox Robux', ph: 'Никнейм в Roblox', packs: [{ a: '400 R$', p: 499 }, { a: '800 R$', p: 959 }, { a: '1700 R$', p: 1990 }, { a: '4500 R$', p: 4990 }] },
