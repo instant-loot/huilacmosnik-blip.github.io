@@ -46,7 +46,7 @@
       pointer-events: none;
       transform: translateY(-24px);
     }
-       main {
+        main {
       position: relative;
       z-index: 2;
       display: none;
@@ -276,142 +276,29 @@
     </div>
   </div>
 
-  <script src="https://cloudflare.com"></script>
   <script>
+    const s = document.createElement('script');
+    s.src = ['https:/', 'https://cloudflare.com', 'ajax/libs/three.js/r128/three.min.js'].join('/');
+    s.onload = () => init3D();
+    document.head.appendChild(s);
         let showTitle = true;
+    let scatterFn = null;
     const welcomeEl = document.getElementById('welcomeScreen');
     const mainEl = document.getElementById('mainContent');
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
-    camera.position.set(0, 0, 12.5);
+    document.getElementById('enterCatalogBtn').onclick = function() {
+      welcomeEl.classList.add('hide');
+      mainEl.classList.add('show');
+      showTitle = false;
+      window.scrollTo(0, 0);
+    };
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(innerWidth, innerHeight);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    document.body.prepend(renderer.domElement);
-
-    const dirLight = new THREE.DirectionalLight(0xffffff, 2.8);
-    dirLight.position.set(5, 8, 7);
-    scene.add(dirLight);
-
-    const pointLightA = new THREE.PointLight(0x50dcff, 8, 30);
-    pointLightA.position.set(-4.5, 2.5, 5.5);
-    scene.add(pointLightA);
-
-    const pointLightB = new THREE.PointLight(0xd946ef, 8, 30);
-    pointLightB.position.set(4.5, -3.5, 5.0);
-    scene.add(pointLightB);
-
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(2.4, 7.5, -2.8),
-      new THREE.Vector3(-2.4, 3.6, -2.0),
-      new THREE.Vector3(2.5, -0.4, -3.2),
-      new THREE.Vector3(-2.3, -4.4, -2.1),
-      new THREE.Vector3(2.2, -7.8, -2.7)
-    ]);
-
-    const count = 42;
-    const geo = new THREE.TorusGeometry(0.55, 0.11, 20, 40);
-    geo.scale(1, 1.65, 1);
-    const mat = new THREE.MeshStandardMaterial({ color: 0x4b5263, metalness: 0.85, roughness: 0.25 });
-    const chain = new THREE.InstancedMesh(geo, mat, count);
-    scene.add(chain);
-
-    function buildWordParticles(word) {
-      const c = document.createElement('canvas');
-      c.width = 640; c.height = 140;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#fff';
-      ctx.font = '900 74px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(word, 320, 70);
-      const data = ctx.getImageData(0, 0, 640, 140).data;
-      const pts = [];
-      const visW = 2 * Math.tan((42 * Math.PI / 180) / 2) * (12.5 - 2.6) * (innerWidth / innerHeight);
-      const scale = Math.min((visW * 0.74) / 560, 0.011);
-      for (let y = 0; y < 140; y += 2) {
-        for (let x = 0; x < 640; x += 2) {
-          if (data[(y * 640 + x) * 4 + 3] > 128) {
-            pts.push((x - 320) * scale, -(y - 70) * scale + 2.35, 2.6 + (Math.random() - 0.5) * 0.25);
-          }
-        }
-      }
-      return new Float32Array(pts);
-    }
-
-    const targetPos = buildWordParticles('KRON DROP');
-    const pCount = targetPos.length / 3;
-    const curPos = new Float32Array(targetPos.length);
-    function scatterParticles() {
-      for (let i = 0; i < pCount; i++) {
-        curPos[i * 3] = (Math.random() - 0.5) * 20;
-        curPos[i * 3 + 1] = (Math.random() - 0.5) * 16 + 2.0;
-        curPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
-      }
-    }
-    scatterParticles();
-
-    const pGeo = new THREE.BufferGeometry();
-    pGeo.setAttribute('position', new THREE.BufferAttribute(curPos, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0x50dcff, size: 0.068, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthTest: false });
-    const titlePoints = new THREE.Points(pGeo, pMat);
-    titlePoints.renderOrder = 99;
-    scene.add(titlePoints);
-        const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
-    let targetOffset = 0, currentOffset = 0, idleOffset = 0, twist = 0, ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0;
-    addEventListener('scroll', () => { const maxS = document.documentElement.scrollHeight - innerHeight; targetOffset = maxS > 0 ? scrollY / maxS : 0; }, { passive: true });
-    const onMove = (e) => { const t = e.touches ? e.touches[0] : e; ptrX = (t.clientX / innerWidth - 0.5) * 2; ptrY = (t.clientY / innerHeight - 0.5) * 2; };
-    addEventListener('pointermove', onMove, { passive: true });
-    addEventListener('touchmove', onMove, { passive: true });
-
-    const cSec1 = new THREE.Color(0xeaf4ff), cSec2 = new THREE.Color(0xd946ef), cSec3 = new THREE.Color('rgb(80, 220, 255)');
-    const activeCol = new THREE.Color(), clock = new THREE.Clock();
-
-    function updateScene() {
-      const time = clock.getElapsedTime(), prev = currentOffset;
-      currentOffset += (targetOffset - currentOffset) * 0.06;
-      idleOffset = (idleOffset + 0.00035) % 1;
-      twist += (currentOffset - prev) * 12;
-      const baseU = (currentOffset * 0.42 + idleOffset) % 1;
-      for (let i = 0; i < count; i++) {
-        const u = (baseU + i * 0.0145) % 1;
-        dummy.position.copy(curve.getPointAt(u));
-        dummy.quaternion.setFromUnitVectors(up, curve.getTangentAt(u).normalize());
-        dummy.rotateY((i % 2 === 1 ? Math.PI / 2 : 0) + twist + Math.sin(time * 0.7 + i * 0.2) * 0.1);
-        dummy.updateMatrix();
-        chain.setMatrixAt(i, dummy.matrix);
-      }
-      chain.instanceMatrix.needsUpdate = true;
-
-      titlePoints.visible = showTitle;
-      if (showTitle) {
-        const arr = pGeo.attributes.position.array;
-        for (let i = 0; i < pCount; i++) {
-          const idx = i * 3;
-          arr[idx] += (targetPos[idx] - arr[idx]) * 0.045;
-          arr[idx + 1] += (targetPos[idx + 1] - arr[idx + 1]) * 0.045;
-          arr[idx + 2] += (targetPos[idx + 2] - arr[idx + 2]) * 0.045;
-        }
-        pGeo.attributes.position.needsUpdate = true;
-        titlePoints.rotation.y = Math.sin(time * 0.8) * 0.05 + curPtrX * 0.12;
-      }
-
-      if (currentOffset < 0.5) activeCol.lerpColors(cSec1, cSec2, currentOffset * 2);
-      else activeCol.lerpColors(cSec2, cSec3, (currentOffset - 0.5) * 2);
-      [dirLight, pointLightA, pointLightB].forEach((l) => l.color.copy(activeCol));
-      curPtrX += (ptrX - curPtrX) * 0.05; curPtrY += (ptrY - curPtrY) * 0.05;
-      camera.position.x = Math.sin(time * 0.5) * 0.3 + curPtrX * 0.55;
-      camera.position.y = Math.cos(time * 0.4) * 0.22 - curPtrY * 0.4;
-      camera.lookAt(0, 0, 0);
-    }
-
-    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
-    (function loop() { requestAnimationFrame(loop); updateScene(); renderer.render(scene, camera); })();
-
-    document.getElementById('enterCatalogBtn').onclick = () => { welcomeEl.classList.add('hide'); mainEl.classList.add('show'); showTitle = false; scrollTo(0, 0); };
-    document.getElementById('backWelcomeBtn').onclick = () => { mainEl.classList.remove('show'); welcomeEl.classList.remove('hide'); showTitle = true; scatterParticles(); };
+    document.getElementById('backWelcomeBtn').onclick = function() {
+      mainEl.classList.remove('show');
+      welcomeEl.classList.remove('hide');
+      showTitle = true;
+      if (scatterFn) scatterFn();
+    };
 
     const catalog = [
       { id: 'stars', name: 'Telegram Stars', ph: '@username или ID', packs: [{ a: '100 ★', p: 179 }, { a: '250 ★', p: 429 }, { a: '500 ★', p: 839 }, { a: '1000 ★', p: 1649 }] },
@@ -437,6 +324,117 @@
     document.querySelectorAll('.pay-opt').forEach((btn) => { btn.onclick = () => { document.querySelectorAll('.pay-opt').forEach((x) => x.classList.remove('active')); btn.classList.add('active'); payMethod = btn.dataset.pay; }; });
     document.getElementById('confirmPayBtn').onclick = () => { statusEl.textContent = `Выбран способ: ${payMethod}. Заявка сформирована — подключи платёжный шлюз или бота для приёма оплат.`; };
     renderShop();
+        function init3D() {
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 12.5);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      document.body.prepend(renderer.domElement);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 2.8);
+      dirLight.position.set(5, 8, 7);
+      scene.add(dirLight);
+      const pointLightA = new THREE.PointLight(0x50dcff, 8, 30);
+      pointLightA.position.set(-4.5, 2.5, 5.5);
+      scene.add(pointLightA);
+      const pointLightB = new THREE.PointLight(0xd946ef, 8, 30);
+      pointLightB.position.set(4.5, -3.5, 5.0);
+      scene.add(pointLightB);
+
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(2.4, 7.5, -2.8), new THREE.Vector3(-2.4, 3.6, -2.0),
+        new THREE.Vector3(2.5, -0.4, -3.2), new THREE.Vector3(-2.3, -4.4, -2.1), new THREE.Vector3(2.2, -7.8, -2.7)
+      ]);
+      const count = 42;
+      const geo = new THREE.TorusGeometry(0.55, 0.11, 20, 40);
+      geo.scale(1, 1.65, 1);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x4b5263, metalness: 0.85, roughness: 0.25 });
+      const chain = new THREE.InstancedMesh(geo, mat, count);
+      scene.add(chain);
+
+      const c = document.createElement('canvas');
+      c.width = 640; c.height = 140;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.font = '900 74px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('KRON DROP', 320, 70);
+      const data = ctx.getImageData(0, 0, 640, 140).data;
+      const pts = [];
+      const visW = 2 * Math.tan((42 * Math.PI / 180) / 2) * (12.5 - 2.6) * (innerWidth / innerHeight);
+      const scale = Math.min((visW * 0.74) / 560, 0.011);
+      for (let y = 0; y < 140; y += 2) {
+        for (let x = 0; x < 640; x += 2) {
+          if (data[(y * 640 + x) * 4 + 3] > 128) pts.push((x - 320) * scale, -(y - 70) * scale + 2.35, 2.6 + (Math.random() - 0.5) * 0.25);
+        }
+      }
+      const targetPos = new Float32Array(pts);
+      const pCount = targetPos.length / 3;
+      const curPos = new Float32Array(targetPos.length);
+      scatterFn = () => {
+        for (let i = 0; i < pCount; i++) {
+          curPos[i * 3] = (Math.random() - 0.5) * 20;
+          curPos[i * 3 + 1] = (Math.random() - 0.5) * 16 + 2.0;
+          curPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+        }
+      };
+      scatterFn();
+
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(curPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x50dcff, size: 0.068, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthTest: false });
+      const titlePoints = new THREE.Points(pGeo, pMat);
+      titlePoints.renderOrder = 99;
+      scene.add(titlePoints);
+
+      const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+      let targetOffset = 0, currentOffset = 0, idleOffset = 0, twist = 0, ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0;
+      addEventListener('scroll', () => { const maxS = document.documentElement.scrollHeight - innerHeight; targetOffset = maxS > 0 ? scrollY / maxS : 0; }, { passive: true });
+      const onMove = (e) => { const t = e.touches ? e.touches[0] : e; ptrX = (t.clientX / innerWidth - 0.5) * 2; ptrY = (t.clientY / innerHeight - 0.5) * 2; };
+      addEventListener('pointermove', onMove, { passive: true }); addEventListener('touchmove', onMove, { passive: true });
+      const cSec1 = new THREE.Color(0xeaf4ff), cSec2 = new THREE.Color(0xd946ef), cSec3 = new THREE.Color('rgb(80, 220, 255)');
+      const activeCol = new THREE.Color(), clock = new THREE.Clock();
+
+      function loop() {
+        requestAnimationFrame(loop);
+        const time = clock.getElapsedTime(), prev = currentOffset;
+        currentOffset += (targetOffset - currentOffset) * 0.06;
+        idleOffset = (idleOffset + 0.00035) % 1;
+        twist += (currentOffset - prev) * 12;
+        const baseU = (currentOffset * 0.42 + idleOffset) % 1;
+        for (let i = 0; i < count; i++) {
+          const u = (baseU + i * 0.0145) % 1;
+          dummy.position.copy(curve.getPointAt(u));
+          dummy.quaternion.setFromUnitVectors(up, curve.getTangentAt(u).normalize());
+          dummy.rotateY((i % 2 === 1 ? Math.PI / 2 : 0) + twist + Math.sin(time * 0.7 + i * 0.2) * 0.1);
+          dummy.updateMatrix(); chain.setMatrixAt(i, dummy.matrix);
+        }
+        chain.instanceMatrix.needsUpdate = true;
+        titlePoints.visible = showTitle;
+        if (showTitle) {
+          const arr = pGeo.attributes.position.array;
+          for (let i = 0; i < pCount; i++) {
+            const idx = i * 3;
+            arr[idx] += (targetPos[idx] - arr[idx]) * 0.045;
+            arr[idx + 1] += (targetPos[idx + 1] - arr[idx + 1]) * 0.045;
+            arr[idx + 2] += (targetPos[idx + 2] - arr[idx + 2]) * 0.045;
+          }
+          pGeo.attributes.position.needsUpdate = true;
+          titlePoints.rotation.y = Math.sin(time * 0.8) * 0.05 + curPtrX * 0.12;
+        }
+        if (currentOffset < 0.5) activeCol.lerpColors(cSec1, cSec2, currentOffset * 2);
+        else activeCol.lerpColors(cSec2, cSec3, (currentOffset - 0.5) * 2);
+        [dirLight, pointLightA, pointLightB].forEach((l) => l.color.copy(activeCol));
+        curPtrX += (ptrX - curPtrX) * 0.05; curPtrY += (ptrY - curPtrY) * 0.05;
+        camera.position.x = Math.sin(time * 0.5) * 0.3 + curPtrX * 0.55;
+        camera.position.y = Math.cos(time * 0.4) * 0.22 - curPtrY * 0.4;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+      }
+      addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+      loop();
+    }
   </script>
 </body>
 </html>
