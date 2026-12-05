@@ -318,7 +318,7 @@
     document.getElementById('confirmPayBtn').onclick = () => { statusEl.textContent = `Выбран способ: ${payMethod}. Заявка сформирована — подключи платёжный шлюз или бота для приёма оплат.`; };
     renderShop();
     </script>
-     <script type="module">
+       <script type="module">
     const url = 'https:/' + '/cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
     const THREE = await import(url);
 
@@ -354,44 +354,28 @@
     const mat = new THREE.MeshStandardMaterial({ color: 0x3b404d, metalness: 1, roughness: 0.18, envMapIntensity: 0.4 });
     const chain = new THREE.InstancedMesh(geo, mat, count); scene.add(chain);
 
-    // Отрисовка кастомного чёрного логотипа KRON DR[ПУЛЯ]P
+    // Чёрный логотип KRON DROP с чётким белым контуром
     const lc = document.createElement('canvas'); lc.width = 1400; lc.height = 360;
     const lctx = lc.getContext('2d');
     lctx.font = 'italic 900 165px Impact, "Arial Black", sans-serif';
-    lctx.textBaseline = 'middle'; lctx.lineJoin = 'round';
-    const rimGrad = lctx.createLinearGradient(150, 0, 1250, 0);
-    rimGrad.addColorStop(0, '#50dcff'); rimGrad.addColorStop(0.5, '#ffffff'); rimGrad.addColorStop(1, '#d946ef');
-    const bodyGrad = lctx.createLinearGradient(0, 95, 0, 265);
-    bodyGrad.addColorStop(0, '#232634'); bodyGrad.addColorStop(0.35, '#07070c'); bodyGrad.addColorStop(1, '#020204');
-           function drawStyledText(txt, x) {
-      lctx.save(); lctx.shadowColor = 'rgba(80, 220, 255, 0.45)'; lctx.shadowBlur = 22;
-      lctx.lineWidth = 10; lctx.strokeStyle = rimGrad; lctx.strokeText(txt, x, 182); lctx.restore();
-      lctx.fillStyle = bodyGrad; lctx.fillText(txt, x, 182);
-    }
-    drawStyledText('KRON DR', 110);
-    drawStyledText('P', 1155);
-
-    // Рисуем стильную пулю вместо буквы O (координата X = 1065)
-    lctx.save(); lctx.translate(1065, 180); lctx.rotate(-0.18);
-    lctx.shadowColor = 'rgba(217, 70, 239, 0.6)'; lctx.shadowBlur = 20;
-    const bGrad = lctx.createLinearGradient(-24, -75, 24, 75);
-    bGrad.addColorStop(0, '#ffd166'); bGrad.addColorStop(0.45, '#14151f'); bGrad.addColorStop(1, '#07070b');
-    lctx.beginPath(); lctx.moveTo(0, -76); lctx.quadraticCurveTo(25, -42, 23, -10);
-    lctx.lineTo(23, 62); lctx.lineTo(27, 68); lctx.lineTo(-27, 68); lctx.lineTo(-23, 62);
-    lctx.lineTo(-23, -10); lctx.quadraticCurveTo(-25, -42, 0, -76); lctx.closePath();
-    lctx.fillStyle = bGrad; lctx.fill(); lctx.lineWidth = 4; lctx.strokeStyle = rimGrad; lctx.stroke();
-    lctx.fillStyle = '#50dcff'; lctx.fillRect(-23, 44, 46, 6);
-    lctx.restore();
-
-    const logoTex = new THREE.CanvasTexture(lc);
+    lctx.textAlign = 'center'; lctx.textBaseline = 'middle'; lctx.lineJoin = 'round';
+    lctx.save(); lctx.shadowColor = 'rgba(255, 255, 255, 0.45)'; lctx.shadowBlur = 18;
+    lctx.lineWidth = 10; lctx.strokeStyle = '#ffffff'; lctx.strokeText('KRON DROP', 700, 182); lctx.restore();
+    const bodyGrad = lctx.createLinearGradient(0, 100, 0, 265);
+    bodyGrad.addColorStop(0, '#1e202b'); bodyGrad.addColorStop(0.4, '#06060a'); bodyGrad.addColorStop(1, '#000000');
+    lctx.fillStyle = bodyGrad; lctx.fillText('KRON DROP', 700, 182);
+             const logoTex = new THREE.CanvasTexture(lc);
     const visW = 2 * Math.tan((42 * Math.PI / 180) / 2) * (12.5 - 2.6) * (innerWidth / innerHeight);
-    const logoW = Math.min(visW * 0.88, 7.6);
+    const logoW = Math.min(visW * 0.86, 7.2);
+    const logoGeo = new THREE.PlaneGeometry(logoW, logoW * (360 / 1400), 36, 4);
+    const basePos = Float32Array.from(logoGeo.attributes.position.array);
+
     const logoMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(logoW, logoW * (360 / 1400)),
-      new THREE.MeshBasicMaterial({ map: logoTex, transparent: true, depthTest: false })
+      logoGeo,
+      new THREE.MeshBasicMaterial({ map: logoTex, transparent: true, depthTest: false, side: THREE.DoubleSide })
     );
     logoMesh.position.set(0, 2.35, 2.6); logoMesh.renderOrder = 99; scene.add(logoMesh);
-    window.scatterParticles = () => { logoMesh.scale.set(0.75, 0.75, 1); };
+    window.scatterParticles = () => { logoMesh.scale.set(0.82, 0.82, 1); };
 
     const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
     let targetOffset = 0, currentOffset = 0, idleOffset = 0, twist = 0, ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0;
@@ -414,11 +398,21 @@
       }
       chain.instanceMatrix.needsUpdate = true;
 
+      // Плавный изгиб надписи дугой + живая волна в 3D
+      const posAttr = logoGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const bx = basePos[i * 3], by = basePos[i * 3 + 1];
+        const normX = bx / (logoW * 0.5);
+        const archY = -Math.pow(normX, 2) * 0.22 + Math.sin(normX * 2.4 - time * 2.2) * 0.06;
+        const curveZ = -Math.pow(normX, 2) * 0.45 + Math.cos(normX * 2.2 - time * 2.0) * 0.12;
+        posAttr.setXYZ(i, bx, by + archY, curveZ);
+      }
+      posAttr.needsUpdate = true;
+
       const baseY = window.inCatalog ? 3.25 + currentOffset * 14 : 2.35;
-      logoMesh.position.y += ((baseY + Math.sin(time * 2.1) * 0.14) - logoMesh.position.y) * 0.08;
-      logoMesh.position.x = Math.cos(time * 1.4) * 0.08;
-      logoMesh.rotation.y = Math.sin(time * 1.2) * 0.1 + curPtrX * 0.22;
-      logoMesh.rotation.x = Math.cos(time * 1.5) * 0.04 - curPtrY * 0.12;
+      logoMesh.position.y += ((baseY + Math.sin(time * 1.8) * 0.12) - logoMesh.position.y) * 0.08;
+      logoMesh.rotation.y = Math.sin(time * 1.1) * 0.12 + curPtrX * 0.22;
+      logoMesh.rotation.x = Math.cos(time * 1.3) * 0.05 - curPtrY * 0.12;
       logoMesh.scale.lerp(new THREE.Vector3(1, 1, 1), 0.07);
 
       if (currentOffset < 0.5) activeCol.lerpColors(cSec1, cSec2, currentOffset * 2); else activeCol.lerpColors(cSec2, cSec3, (currentOffset - 0.5) * 2);
