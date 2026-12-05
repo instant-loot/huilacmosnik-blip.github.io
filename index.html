@@ -7,12 +7,12 @@
   <style>
     :root {
       --bg: #07070a;
-      --glass: rgba(15, 15, 22, 0.72);
+      --glass: rgba(15, 15, 22, 0.78);
       --border: rgba(255, 255, 255, 0.14);
       --accent: #50dcff;
       --accent-2: #d946ef;
       --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.68);
+      --muted: rgba(255, 255, 255, 0.72);
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -31,26 +31,43 @@
       z-index: 1;
       pointer-events: none;
     }
-    main { position: relative; z-index: 2; }
+    #welcomeScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px 6vw 42px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #welcomeScreen.hide {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-24px);
+    }
+        main {
+      position: relative;
+      z-index: 2;
+      display: none;
+    }
+    main.show { display: block; }
     section {
       min-height: 100vh;
-      padding: 72px 6vw;
+      padding: 64px 6vw;
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 24px;
     }
-    #sec-hero {
-      padding-top: 26vh;
-    }
-       .glass-card {
+    .glass-card {
       background: var(--glass);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 22px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
     }
     h1 {
       font-size: clamp(2.1rem, 8vw, 4.2rem);
@@ -64,39 +81,40 @@
       font-weight: 800;
       letter-spacing: -0.02em;
     }
-    .muted { color: var(--muted); font-size: 0.96rem; }
+    .muted { color: var(--muted); font-size: 0.95rem; }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 14px 24px;
+      padding: 15px 24px;
       border-radius: 14px;
-      border: 1px solid rgba(80, 220, 255, 0.45);
-      background: linear-gradient(135deg, rgba(80, 220, 255, 0.24), rgba(217, 70, 239, 0.22));
+      border: 1px solid rgba(80, 220, 255, 0.55);
+      background: linear-gradient(135deg, rgba(80, 220, 255, 0.28), rgba(217, 70, 239, 0.25));
       color: #fff;
       font-weight: 700;
       font-size: 1rem;
       cursor: pointer;
       text-decoration: none;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 0 22px rgba(80, 220, 255, 0.22);
+      transition: transform 0.2s ease;
     }
-    .btn:active { transform: scale(0.97); }
+        .btn:active { transform: scale(0.97); }
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-top: 8px;
+      margin-top: 14px;
     }
-        .stat-box {
-      background: rgba(10, 10, 16, 0.65);
+    .stat-box {
+      background: rgba(10, 10, 16, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 14px;
-      padding: 12px 10px;
+      padding: 11px 8px;
       text-align: center;
     }
-    .stat-val { font-weight: 800; font-size: 1.05rem; color: var(--accent); }
-    .stat-lbl { font-size: 0.76rem; color: var(--muted); }
+    .stat-val { font-weight: 800; font-size: 1.02rem; color: var(--accent); }
+    .stat-lbl { font-size: 0.75rem; color: var(--muted); }
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .game-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
@@ -122,7 +140,7 @@
       background: rgba(12, 12, 18, 0.68);
       cursor: pointer;
     }
-    .pack.active { border-color: var(--accent-2); background: rgba(217, 70, 239, 0.16); }
+        .pack.active { border-color: var(--accent-2); background: rgba(217, 70, 239, 0.16); }
     .pack-amt { font-weight: 800; font-size: 1rem; }
     .pack-price { color: var(--accent); font-weight: 700; font-size: 0.92rem; margin-top: 2px; }
     .inp {
@@ -136,7 +154,7 @@
       margin-bottom: 14px;
       outline: none;
     }
-        .inp:focus { border-color: var(--accent); }
+    .inp:focus { border-color: var(--accent); }
     .steps { display: grid; gap: 12px; }
     .step { display: flex; gap: 12px; align-items: flex-start; }
     .step-num {
@@ -171,7 +189,22 @@
   </style>
 </head>
 <body>
-  <main>
+  <div id="welcomeScreen">
+    <div class="glass-card">
+      <span class="muted" style="color: var(--accent); font-weight: 800; letter-spacing: 0.04em;">● ОФИЦИАЛЬНЫЙ СЕРВИС ПОПОЛНЕНИЯ</span>
+      <h2 style="margin-top: 6px; font-size: 1.5rem;">Магазин игровой валюты</h2>
+      <p class="muted" style="margin-top: 8px;">
+        <strong>KRON DROP</strong> — мгновенный донат в популярные игры и сервисы: Telegram Stars, PUBG Mobile UC, Roblox Robux и Гемы Brawl Stars. Пополнение напрямую по ID или @username без входа в аккаунт.
+      </p>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-val">15 сек</div><div class="stat-lbl">Выдача</div></div>
+        <div class="stat-box"><div class="stat-val">0%</div><div class="stat-lbl">Риска бана</div></div>
+        <div class="stat-box"><div class="stat-val">24/7</div><div class="stat-lbl">Поддержка</div></div>
+      </div>
+      <button class="btn" id="enterCatalogBtn" style="width: 100%; margin-top: 16px;">Перейти в каталог →</button>
+    </div>
+  </div>
+    <main id="mainContent">
     <section id="sec-hero">
       <div class="glass-card">
         <span class="muted" style="color: var(--accent); font-weight: 700;">● МГНОВЕННАЯ ВЫДАЧА</span>
@@ -179,8 +212,9 @@
         <p class="muted" style="margin-top: 12px;">
           Telegram Stars, UC, Robux и Гемы по ID или @username — без передачи пароля от аккаунта.
         </p>
-                <div style="margin-top: 18px;">
+        <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
           <a href="#sec-shop" class="btn">Выбрать валюту →</a>
+          <button class="btn" id="backWelcomeBtn" style="background: rgba(255,255,255,0.06);">← О сервисе</button>
         </div>
         <div class="stats">
           <div class="stat-box"><div class="stat-val">15 сек</div><div class="stat-lbl">Выдача</div></div>
@@ -206,8 +240,7 @@
         </div>
       </div>
     </section>
-
-    <section id="sec-info">
+        <section id="sec-info">
       <h2>Как проходит сделка</h2>
       <div class="glass-card steps">
         <div class="step">
@@ -243,7 +276,7 @@
     </div>
   </div>
     <script type="importmap">
-    { "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js" } }
+    { "imports": { "three": "https://unpkg.com" } }
   </script>
   <script type="module">
     import * as THREE from 'three';
@@ -283,36 +316,36 @@
     scene.add(pointLightB);
 
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(2.4, 7.5, -0.8),
-      new THREE.Vector3(-2.4, 3.6, 1.4),
-      new THREE.Vector3(2.5, -0.4, -1.2),
-      new THREE.Vector3(-2.3, -4.4, 1.3),
-      new THREE.Vector3(2.2, -7.8, -0.6)
+      new THREE.Vector3(2.4, 7.5, -2.6),
+      new THREE.Vector3(-2.4, 3.6, -1.8),
+      new THREE.Vector3(2.5, -0.4, -3.0),
+      new THREE.Vector3(-2.3, -4.4, -1.9),
+      new THREE.Vector3(2.2, -7.8, -2.5)
     ]);
-        const count = 42;
+
+    const count = 42;
     const geo = new THREE.TorusGeometry(0.55, 0.11, 24, 48);
     geo.scale(1, 1.65, 1);
     const mat = new THREE.MeshStandardMaterial({ color: 0x3b404d, metalness: 1, roughness: 0.18, envMapIntensity: 0.4 });
     const chain = new THREE.InstancedMesh(geo, mat, count);
     scene.add(chain);
-
-    // 3D частицы для названия KRON DROP
-    function buildWordParticles(word) {
+        function buildWordParticles(word) {
       const c = document.createElement('canvas');
       c.width = 640; c.height = 140;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#fff';
-      ctx.font = '900 84px sans-serif';
+      ctx.font = '900 76px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(word, 320, 70);
       const data = ctx.getImageData(0, 0, 640, 140).data;
       const pts = [];
-      const scale = innerWidth < 600 ? 0.0115 : 0.016;
-      for (let y = 0; y < 140; y += 3) {
-        for (let x = 0; x < 640; x += 3) {
+      const visW = 2 * Math.tan((42 * Math.PI / 180) / 2) * (12.5 - 2.6) * (innerWidth / innerHeight);
+      const scale = Math.min((visW * 0.76) / 560, 0.011);
+      for (let y = 0; y < 140; y += 2) {
+        for (let x = 0; x < 640; x += 2) {
           if (data[(y * 640 + x) * 4 + 3] > 128) {
-            pts.push((x - 320) * scale, -(y - 70) * scale + 2.8, (Math.random() - 0.5) * 0.25);
+            pts.push((x - 320) * scale, -(y - 70) * scale + 2.35, 2.6 + (Math.random() - 0.5) * 0.25);
           }
         }
       }
@@ -322,28 +355,26 @@
     const targetPos = buildWordParticles('KRON DROP');
     const pCount = targetPos.length / 3;
     const curPos = new Float32Array(targetPos.length);
-    for (let i = 0; i < pCount; i++) {
-      curPos[i * 3] = (Math.random() - 0.5) * 18;
-      curPos[i * 3 + 1] = (Math.random() - 0.5) * 14 + 2.5;
-      curPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+    function scatterParticles() {
+      for (let i = 0; i < pCount; i++) {
+        curPos[i * 3] = (Math.random() - 0.5) * 20;
+        curPos[i * 3 + 1] = (Math.random() - 0.5) * 16 + 2.0;
+        curPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+      }
     }
+    scatterParticles();
+
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute('position', new THREE.BufferAttribute(curPos, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0x50dcff, size: 0.075, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending });
+    const pMat = new THREE.PointsMaterial({ color: 0x50dcff, size: 0.068, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthTest: false });
     const titlePoints = new THREE.Points(pGeo, pMat);
+    titlePoints.renderOrder = 99;
     scene.add(titlePoints);
-        const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
-    let targetOffset = 0, currentOffset = 0, idleOffset = 0, twist = 0, ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0;
-    addEventListener('scroll', () => {
-      const maxS = document.documentElement.scrollHeight - innerHeight;
-      targetOffset = maxS > 0 ? scrollY / maxS : 0;
-    }, { passive: true });
 
-    const onMove = (e) => {
-      const t = e.touches ? e.touches[0] : e;
-      ptrX = (t.clientX / innerWidth - 0.5) * 2;
-      ptrY = (t.clientY / innerHeight - 0.5) * 2;
-    };
+    const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+    let targetOffset = 0, currentOffset = 0, idleOffset = 0, twist = 0, ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0, showTitle = true;
+    addEventListener('scroll', () => { const maxS = document.documentElement.scrollHeight - innerHeight; targetOffset = maxS > 0 ? scrollY / maxS : 0; }, { passive: true });
+    const onMove = (e) => { const t = e.touches ? e.touches[0] : e; ptrX = (t.clientX / innerWidth - 0.5) * 2; ptrY = (t.clientY / innerHeight - 0.5) * 2; };
     addEventListener('pointermove', onMove, { passive: true });
     addEventListener('touchmove', onMove, { passive: true });
 
@@ -355,7 +386,6 @@
       currentOffset += (targetOffset - currentOffset) * 0.06;
       idleOffset = (idleOffset + 0.00035) % 1;
       twist += (currentOffset - prev) * 12;
-
       const baseU = (currentOffset * 0.42 + idleOffset) % 1;
       for (let i = 0; i < count; i++) {
         const u = (baseU + i * 0.0145) % 1;
@@ -367,36 +397,34 @@
       }
       chain.instanceMatrix.needsUpdate = true;
 
-      // Сборка 3D-частиц в слово KRON DROP + подъем при скролле
-      const arr = pGeo.attributes.position.array;
-      const scrollLift = currentOffset * 14;
-      for (let i = 0; i < pCount; i++) {
-        const idx = i * 3;
-        arr[idx] += (targetPos[idx] - arr[idx]) * 0.045;
-        arr[idx + 1] += ((targetPos[idx + 1] + scrollLift) - arr[idx + 1]) * 0.045;
-        arr[idx + 2] += (targetPos[idx + 2] - arr[idx + 2]) * 0.045;
+      titlePoints.visible = showTitle;
+      if (showTitle) {
+        const arr = pGeo.attributes.position.array;
+        for (let i = 0; i < pCount; i++) {
+          const idx = i * 3;
+          arr[idx] += (targetPos[idx] - arr[idx]) * 0.045;
+          arr[idx + 1] += (targetPos[idx + 1] - arr[idx + 1]) * 0.045;
+          arr[idx + 2] += (targetPos[idx + 2] - arr[idx + 2]) * 0.045;
+        }
+        pGeo.attributes.position.needsUpdate = true;
+        titlePoints.rotation.y = Math.sin(time * 0.8) * 0.05 + curPtrX * 0.12;
       }
-      pGeo.attributes.position.needsUpdate = true;
-      titlePoints.rotation.y = Math.sin(time * 0.8) * 0.06 + curPtrX * 0.15;
 
       if (currentOffset < 0.5) activeCol.lerpColors(cSec1, cSec2, currentOffset * 2);
       else activeCol.lerpColors(cSec2, cSec3, (currentOffset - 0.5) * 2);
       [dirLight, pointLightA, pointLightB].forEach((l) => l.color.copy(activeCol));
-
-      curPtrX += (ptrX - curPtrX) * 0.05;
-      curPtrY += (ptrY - curPtrY) * 0.05;
+      curPtrX += (ptrX - curPtrX) * 0.05; curPtrY += (ptrY - curPtrY) * 0.05;
       camera.position.x = Math.sin(time * 0.5) * 0.3 + curPtrX * 0.55;
       camera.position.y = Math.cos(time * 0.4) * 0.22 - curPtrY * 0.4;
       camera.lookAt(0, 0, 0);
     }
 
-    addEventListener('resize', () => {
-      camera.aspect = innerWidth / innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
-    });
-
+    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
     (function loop() { requestAnimationFrame(loop); updateScene(); renderer.render(scene, camera); })();
+
+    const welcomeEl = document.getElementById('welcomeScreen'), mainEl = document.getElementById('mainContent');
+    document.getElementById('enterCatalogBtn').onclick = () => { welcomeEl.classList.add('hide'); mainEl.classList.add('show'); showTitle = false; scrollTo(0, 0); };
+    document.getElementById('backWelcomeBtn').onclick = () => { mainEl.classList.remove('show'); welcomeEl.classList.remove('hide'); showTitle = true; scatterParticles(); };
 
     const catalog = [
       { id: 'stars', name: 'Telegram Stars', ph: '@username или ID', packs: [{ a: '100 ★', p: 179 }, { a: '250 ★', p: 429 }, { a: '500 ★', p: 839 }, { a: '1000 ★', p: 1649 }] },
@@ -405,9 +433,7 @@
       { id: 'gems', name: 'Brawl Stars Гемы', ph: 'Player Tag (#2ABC...)', packs: [{ a: '30 Гемов', p: 199 }, { a: '80 Гемов', p: 499 }, { a: '170 Гемов', p: 999 }, { a: '360 Гемов', p: 1990 }] }
     ];
     let gIdx = 0, pIdx = 0, payMethod = 'СБП';
-    const tabsEl = document.getElementById('gameTabs'), packsEl = document.getElementById('packsList');
-    const priceEl = document.getElementById('calcPrice'), idInp = document.getElementById('playerId');
-    const modal = document.getElementById('payModal'), sumEl = document.getElementById('orderSummary'), statusEl = document.getElementById('payStatus');
+    const tabsEl = document.getElementById('gameTabs'), packsEl = document.getElementById('packsList'), priceEl = document.getElementById('calcPrice'), idInp = document.getElementById('playerId'), modal = document.getElementById('payModal'), sumEl = document.getElementById('orderSummary'), statusEl = document.getElementById('payStatus');
 
     function renderShop() {
       const game = catalog[gIdx];
@@ -419,19 +445,10 @@
     }
     tabsEl.onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) { gIdx = +b.dataset.g; pIdx = 0; renderShop(); } };
     packsEl.onclick = (e) => { const k = e.target.closest('[data-p]'); if (k) { pIdx = +k.dataset.p; renderShop(); } };
-    document.getElementById('openPayBtn').onclick = () => {
-      const game = catalog[gIdx], pk = game.packs[pIdx], acc = idInp.value.trim() || 'не указан';
-      statusEl.textContent = '';
-      sumEl.textContent = `${game.name} • ${pk.a} • Получатель: ${acc} — ${pk.p} ₽`;
-      modal.classList.add('open');
-    };
+    document.getElementById('openPayBtn').onclick = () => { const game = catalog[gIdx], pk = game.packs[pIdx], acc = idInp.value.trim() || 'не указан'; statusEl.textContent = ''; sumEl.textContent = `${game.name} • ${pk.a} • Получатель: ${acc} — ${pk.p} ₽`; modal.classList.add('open'); };
     document.getElementById('closePayBtn').onclick = () => modal.classList.remove('open');
-    document.querySelectorAll('.pay-opt').forEach((btn) => {
-      btn.onclick = () => { document.querySelectorAll('.pay-opt').forEach((x) => x.classList.remove('active')); btn.classList.add('active'); payMethod = btn.dataset.pay; };
-    });
-    document.getElementById('confirmPayBtn').onclick = () => {
-      statusEl.textContent = `Выбран способ: ${payMethod}. Заявка сформирована — подключи платёжный шлюз или бота для приёма оплат.`;
-    };
+    document.querySelectorAll('.pay-opt').forEach((btn) => { btn.onclick = () => { document.querySelectorAll('.pay-opt').forEach((x) => x.classList.remove('active')); btn.classList.add('active'); payMethod = btn.dataset.pay; }; });
+    document.getElementById('confirmPayBtn').onclick = () => { statusEl.textContent = `Выбран способ: ${payMethod}. Заявка сформирована — подключи платёжный шлюз или бота для приёма оплат.`; };
     renderShop();
   </script>
 </body>
