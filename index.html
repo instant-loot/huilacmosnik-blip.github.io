@@ -354,19 +354,24 @@
     const mat = new THREE.MeshStandardMaterial({ color: 0x3b404d, metalness: 1, roughness: 0.18, envMapIntensity: 0.4 });
     const chain = new THREE.InstancedMesh(geo, mat, count); scene.add(chain);
 
-    const c = document.createElement('canvas'); c.width = 1280; c.height = 280;
-    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.font = '900 156px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('KRON DROP', 640, 140);
-    const data = ctx.getImageData(0, 0, 1280, 280).data, pts = [], cols = [];
+    const c = document.createElement('canvas'); c.width = 1400; c.height = 280;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.font = '800 132px "Arial Black", Impact, sans-serif';
+    ctx.letterSpacing = '18px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('KRON DROP', 700, 140);
+    const data = ctx.getImageData(0, 0, 1400, 280).data, pts = [], cols = [];
     const visW = 2 * Math.tan((42 * Math.PI / 180) / 2) * (12.5 - 2.6) * (innerWidth / innerHeight);
-    const scale = Math.min((visW * 0.78) / 1120, 0.0056);
-    for (let y = 0; y < 280; y += 3) for (let x = 0; x < 1280; x += 3) if (data[(y * 1280 + x) * 4 + 3] > 160) {
-      pts.push((x - 640) * scale, -(y - 140) * scale, 2.6 + (Math.random() - 0.5) * 0.12);
-      const b = 0.88 + Math.random() * 0.12; cols.push(b, b, b);
+    const scale = Math.min((visW * 0.82) / 1280, 0.005);
+    const cIce = new THREE.Color(0xe6f7ff), cCyan = new THREE.Color(0x50dcff), cPink = new THREE.Color(0xd946ef);
+    for (let y = 0; y < 280; y += 3) for (let x = 0; x < 1400; x += 3) if (data[(y * 1400 + x) * 4 + 3] > 160) {
+      pts.push((x - 700) * scale, -(y - 140) * scale, 2.6 + (Math.random() - 0.5) * 0.14);
+      const r = Math.random(), col = r > 0.86 ? cPink : (r > 0.68 ? cCyan : cIce);
+      cols.push(col.r, col.g, col.b);
     }
-        const dotC = document.createElement('canvas'); dotC.width = 32; dotC.height = 32;
+      const dotC = document.createElement('canvas'); dotC.width = 32; dotC.height = 32;
     const dCtx = dotC.getContext('2d');
-    dCtx.beginPath(); dCtx.arc(16, 16, 14, 0, Math.PI * 2); dCtx.fillStyle = '#ffffff'; dCtx.fill();
+    const grad = dCtx.createRadialGradient(16, 16, 1, 16, 16, 15);
+    grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.5, 'rgba(255,255,255,0.85)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+    dCtx.fillStyle = grad; dCtx.fillRect(0, 0, 32, 32);
     const dotTex = new THREE.CanvasTexture(dotC);
 
     const targetPos = new Float32Array(pts), pCount = targetPos.length / 3;
@@ -389,7 +394,7 @@
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute('position', new THREE.BufferAttribute(curPos, 3));
     pGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(cols), 3));
-    const pMat = new THREE.PointsMaterial({ size: 0.036, map: dotTex, vertexColors: true, transparent: true, alphaTest: 0.1, depthTest: false });
+    const pMat = new THREE.PointsMaterial({ size: 0.044, map: dotTex, vertexColors: true, transparent: true, opacity: 0.92, depthTest: false });
     const titlePoints = new THREE.Points(pGeo, pMat); titlePoints.renderOrder = 99; scene.add(titlePoints);
 
     const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
@@ -421,9 +426,10 @@
 
       for (let i = 0; i < pCount; i++) {
         const idx = i * 3, ph = phases[i];
+        const wave = ease * Math.sin(targetPos[idx] * 1.8 - time * 2.6) * 0.04;
         const fx = Math.sin(time * 1.4 + ph) * floatAmp, fy = Math.cos(time * 1.1 + ph) * floatAmp, fz = Math.sin(time * 1.2 + ph) * floatAmp;
         arr[idx] = startPos[idx] + (targetPos[idx] - startPos[idx]) * ease + fx;
-        arr[idx + 1] = startPos[idx + 1] + ((targetPos[idx + 1] + baseY) - startPos[idx + 1]) * ease + fy;
+        arr[idx + 1] = startPos[idx + 1] + ((targetPos[idx + 1] + baseY) - startPos[idx + 1]) * ease + fy + wave;
         arr[idx + 2] = startPos[idx + 2] + (targetPos[idx + 2] - startPos[idx + 2]) * ease + fz;
       }
       pGeo.attributes.position.needsUpdate = true;
@@ -438,5 +444,3 @@
   </script>
 </body>
 </html>
-
-        
